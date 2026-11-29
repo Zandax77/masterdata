@@ -6,6 +6,9 @@ ini_set('display_errors', '0');
 // Disable Symfony deprecation handling
 $_SERVER['SYMFONY_DEPRECATIONS_HELPER'] = 'disabled';
 
+if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+    require $maintenance;
+}
 
 require __DIR__.'/../vendor/autoload.php';
 
