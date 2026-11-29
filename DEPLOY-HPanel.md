@@ -65,7 +65,7 @@ BOOTSTRAP_ADMIN_CODE=
 BOOTSTRAP_ADMIN_PASSWORD=
 ```
 
-Ganti semua placeholder dengan nilai unik milik Anda. Gunakan kode login dan password berbeda; password dibatasi maksimal 72 karakter. Simpan `.env` hanya di luar document root dan jangan masukkan ke Git.
+Ganti semua placeholder dengan nilai unik milik Anda. Kode login dan password harus berbeda dan masing-masing minimal 6 karakter; password maksimal 72 karakter. Simpan `.env` hanya di luar document root dan jangan masukkan ke Git.
 
 Lanjutkan instalasi:
 

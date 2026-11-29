@@ -31,13 +31,13 @@ class InitialAdminSeeder extends Seeder
             || mb_strlen($name) > 255
             || filter_var($email, FILTER_VALIDATE_EMAIL) === false
             || mb_strlen($email) > 255
-            || mb_strlen($code) < 12
+            || mb_strlen($code) < 6
             || mb_strlen($code) > 255
-            || mb_strlen($password) < 12
+            || mb_strlen($password) < 6
             || strlen($password) > 72
         ) {
             throw new RuntimeException(
-                'Set valid BOOTSTRAP_ADMIN_NAME and BOOTSTRAP_ADMIN_EMAIL, plus a unique login code (12-255 characters) and password (12-72 characters).'
+                'Set valid BOOTSTRAP_ADMIN_NAME and BOOTSTRAP_ADMIN_EMAIL, plus a unique login code (6-255 characters) and password (6-72 characters).'
             );
         }
 
