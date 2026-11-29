@@ -29,7 +29,7 @@ class Blud extends Model
     public function getEmbedAttribute(): string
     {
         if ($this->tipe === 'pdf') {
-            return '/storage/'.$this->link;
+            return route('blud.file', $this->getKey(), false);
         }
 
         if ($this->tipe === 'docs' && preg_match('#https://docs\.google\.com/(document|spreadsheets|presentation)/d/([a-zA-Z0-9_-]+)#', $this->link, $m)) {

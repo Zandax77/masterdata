@@ -56,17 +56,24 @@ class BludPdfUploadTest extends TestCase
 
         $report = Blud::where('tipe', 'pdf')->firstOrFail();
         $response->assertRedirect('/blud?embed=1&id='.$report->id);
+        $response->assertSessionHas('success', 'Dokumen PDF BLUD berhasil diunggah.');
         $this->assertSame('pdf', $report->tipe);
         $this->assertStringStartsWith('blud/', $report->link);
         Storage::disk('public')->assertExists($report->link);
 
         $this->get('/blud?embed=1&id='.$report->id)
             ->assertOk()
-            ->assertSee('src="/storage/'.$report->link.'"', false)
+            ->assertSee('src="'.route('blud.file', $report->id, false).'"', false)
+            ->assertSee('alert-success', false)
+            ->assertSee('Dokumen PDF BLUD berhasil diunggah.')
             ->assertSee('Laporan Keuangan BLUD')
             ->assertSee('2026-2027 — Laporan Keuangan BLUD (PDF)')
             ->assertSee('Pilih file PDF maksimal 10 MB.')
             ->assertSee('Tambah Laporan');
+
+        $pdfResponse = $this->get(route('blud.file', $report->id));
+        $pdfResponse->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringContainsString('inline', $pdfResponse->headers->get('Content-Disposition'));
 
         $this->get('/blud')
             ->assertOk()
@@ -89,9 +96,14 @@ class BludPdfUploadTest extends TestCase
             ->get('/blud?embed=1&id='.$report->id)
             ->assertOk()
             ->assertSee('Laporan Keuangan BLUD')
-            ->assertSee('src="/storage/'.$path.'"', false)
+            ->assertSee('src="'.route('blud.file', $report->id, false).'"', false)
             ->assertDontSee('Tambah Laporan')
-            ->assertDontSee('simpanBlud');
+            ->assertDontSee('simpanBlud')
+            ->assertDontSee('Pilih dokumen PDF');
+
+        $this->get(route('blud.file', $report->id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
 
         $this->get('/blud?id='.$report->id)
             ->assertOk()
@@ -120,6 +132,9 @@ class BludPdfUploadTest extends TestCase
             ->assertForbidden();
 
         $this->get('/hapusBlud/'.$report->id)->assertForbidden();
+        $this->get(route('blud.file', $report->id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
         $this->assertSame(1, Blud::count());
         Storage::disk('public')->assertExists($path);
     }
@@ -139,7 +154,33 @@ class BludPdfUploadTest extends TestCase
             ->assertRedirect('/blud')
             ->assertSessionHasErrors('file');
 
+        $this->get('/blud')
+            ->assertOk()
+            ->assertSee('alert-danger', false);
+
         $this->assertSame(0, Blud::count());
+    }
+
+    public function test_upload_error_is_shown_in_the_embed_modal(): void
+    {
+        Storage::fake('public');
+        $file = UploadedFile::fake()->create('laporan.txt', 20, 'text/plain');
+
+        $this->withSession(['opr' => 'Admin', 'jabatan' => 'adm'])
+            ->from('/blud?embed=1')
+            ->post('/simpanBlud', [
+                'periode' => '2026-2027',
+                'tipe' => 'pdf',
+                'file' => $file,
+            ])
+            ->assertRedirect('/blud?embed=1')
+            ->assertSessionHasErrors('file');
+
+        $this->get('/blud?embed=1')
+            ->assertOk()
+            ->assertSee('alert alert-danger', false)
+            ->assertSee('Pilih dokumen PDF')
+            ->assertSee('bootstrap.Modal.getOrCreateInstance', false);
     }
 
     public function test_pdf_over_10_mb_is_rejected(): void

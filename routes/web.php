@@ -90,5 +90,6 @@ Route::get('adminWaka',[KendaliUtama::class,'adminWaka']);
 
 //blud
 Route::get('blud',[KendaliBlud::class,'index']);
+Route::get('blud-file/{id}', [KendaliBlud::class, 'file'])->name('blud.file');
 Route::post('simpanBlud',[KendaliBlud::class,'simpan']);
 Route::get('hapusBlud/{id}',[KendaliBlud::class,'hapus']);

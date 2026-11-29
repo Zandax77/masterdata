@@ -42,6 +42,12 @@
     </style>
 
     <div class="blud-wrap">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
         <div class="blud-toolbar">
             @if (session('jabatan') === 'adm')
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahBlud">
@@ -87,14 +93,15 @@
                     <div class="modal-header">
                         <h5 class="modal-title">Tambah Laporan BLUD</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                    @endif
+                    </div>
                     <div class="modal-body">
                         @if ($errors->any())
-                            <div class="alert alert-danger" role="alert">
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
                                 @foreach ($errors->all() as $error)
                                     <div>{{ $error }}</div>
                                 @endforeach
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                             </div>
                         @endif
                         <div class="mb-3">
@@ -178,4 +185,5 @@
             @endif
         });
     </script>
+    @endif
 @endsection

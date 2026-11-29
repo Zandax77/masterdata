@@ -62,8 +62,15 @@
                         <div class="card">
                             <div class="card-body">
                                 <h5 class="card-title"><i class="bi bi-plus-circle"></i> Tambah Laporan BLUD</h5>
+                                @if (session('success'))
+                                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('success') }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                                    </div>
+                                @endif
                                 @if ($errors->any())
                                     <div class="alert alert-danger" role="alert">
+                                        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
                                         @foreach ($errors->all() as $error)
                                             <div>{{ $error }}</div>
                                         @endforeach

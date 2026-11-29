@@ -30,6 +30,35 @@ class KendaliBlud extends Controller
         return view($view, ['tahun' => $tahun, 'aktif' => $aktif]);
     }
 
+    public function file(Request $request, int $id)
+    {
+        if (! $request->session()->has('opr')) {
+            return redirect('login');
+        }
+
+        abort_unless(
+            in_array($request->session()->get('jabatan'), ['adm', 'kepsek'], true),
+            403
+        );
+
+        $blud = Blud::findOrFail($id);
+        abort_unless($blud->tipe === 'pdf' && str_starts_with($blud->link, 'blud/'), 404);
+
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($blud->link), 404);
+
+        return $disk->response(
+            $blud->link,
+            'laporan-blud-'.$blud->id.'.pdf',
+            [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ],
+            'inline'
+        );
+    }
+
     public function simpan(Request $request)
     {
         if ($redirect = $this->ensureAdminAccess($request)) {
@@ -59,7 +88,9 @@ class KendaliBlud extends Controller
         if ($validated['tipe'] === 'pdf') {
             $link = $validated['file']->store('blud', 'public');
             if (! is_string($link) || $link === '') {
-                return back()->withErrors(['file' => 'File PDF gagal disimpan.'])->withInput();
+                return back()->withErrors([
+                    'file' => 'Dokumen PDF gagal disimpan. Silakan coba lagi.',
+                ])->withInput();
             }
         }
 
@@ -70,7 +101,11 @@ class KendaliBlud extends Controller
             'link' => $link,
         ]);
 
-        return redirect('blud?embed=1&id='.$blud->id);
+        $successMessage = $validated['tipe'] === 'pdf'
+            ? 'Dokumen PDF BLUD berhasil diunggah.'
+            : 'Tautan laporan BLUD berhasil disimpan.';
+
+        return redirect('blud?embed=1&id='.$blud->id)->with('success', $successMessage);
     }
 
     public function hapus(Request $request, $id)
