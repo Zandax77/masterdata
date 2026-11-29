@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Ksop extends Model
 {
     use HasFactory;
-    protected $table = 'kspos';
-    protected $fillable = ['judul','link','dokumen','keterangan'];
+
+    protected $table = 'ksops';
+
+    protected $fillable = ['judul', 'link', 'url', 'dokumen', 'keterangan'];
 }

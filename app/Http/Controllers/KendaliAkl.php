@@ -9,9 +9,9 @@ class KendaliAkl extends Controller
 {
     //
 
-    public function dokumenAkuntansi(){
-        $data = Waka::where('jurusan','Akl')->get();
-        return view('kurikulum',['data'=>$data]);
+    public function dokumenAKL(){
+        $data = Waka::where('bagian','Akl')->get();
+        return view('akl',['data'=>$data]);
     }
 
     public function simpanDokumenAkuntansi(Request $request){

@@ -22,6 +22,14 @@
                     <p class="text-center small">Masukkan kode pengguna dan kata sandi anda</p>
                   </div>
 
+                  @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                      @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                      @endforeach
+                    </div>
+                  @endif
+
                   <form class="row g-3 needs-validation" action="prosesLogin" method="POST" novalidate>
                     @csrf
                     <div class="col-12">

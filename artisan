@@ -2,6 +2,15 @@
 <?php
 
 define('LARAVEL_START', microtime(true));
+$_SERVER['SYMFONY_DEPRECATIONS_HELPER'] = 'disabled';
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+if (class_exists("\Symfony\Component\ErrorHandler\ErrorHandler")) {
+    \Symfony\Component\ErrorHandler\ErrorHandler::register()->disableDeprecationHandler();
+}
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
 /*
 |--------------------------------------------------------------------------

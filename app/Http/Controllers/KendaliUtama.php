@@ -6,19 +6,29 @@ use App\Models\Petugas;
 use App\Models\Progli;
 use App\Models\Waka;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class KendaliUtama extends Controller
 {
-    public function index(Request $request){
-        if(session()->has('opr')){
-            $opr = $request->session()->get('opr');
-        }else{
+    public function index(Request $request)
+    {
+        if (
+            ! $request->session()->has('opr')
+            || ! in_array($request->session()->get('jabatan'), ['adm', 'kepsek'], true)
+        ) {
             return redirect('login');
         }
+
+        $profilePhoto = $this->activeProfilePhoto($request);
+
+        return view('admin', ['profilePhoto' => $profilePhoto]);
     }
 
     public function info(Request $request){
-    	return view('admin');
+    	if(session()->has('opr')){
+            return redirect('admin');
+        }
+        return view('landing');
     }
 
     public function login(){
@@ -26,23 +36,32 @@ class KendaliUtama extends Controller
     }
 
     public function logout(Request $request){
-        $request->session()->forget('opr');
-        $request->session()->forget('jabatan');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect('');
     }
 
     public function prosesLogin(Request $request){
-        $kode = md5($request->kode);
-        $sandi = md5($request->sandi);
+        $credentials = $request->validate([
+            'kode' => 'required|string',
+            'sandi' => 'required|string',
+        ]);
+        $pengguna = Petugas::where('kode', md5($credentials['kode']))
+            ->where('status', 'disetujui')
+            ->first();
 
-        $data = Petugas::where('kode',$kode)->where('sandi',$sandi)->where('status','disetujui')->count();
-        if($data!=0){
-            $pengguna = Petugas::where('kode',$kode)->where('sandi',$sandi)->get();
-            $user = $pengguna[0]->nama;
-            $request->session()->put('opr',$user);
-            $jabatan = $pengguna[0]->jabatan;
-            $request->session()->put('jabatan',$jabatan);
+        if($pengguna && $this->passwordMatches($credentials['sandi'], $pengguna->sandi)){
+            if (!str_starts_with($pengguna->sandi, '$')) {
+                $pengguna->sandi = Hash::make($credentials['sandi']);
+                $pengguna->save();
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put('opr', $pengguna->nama);
+            $request->session()->put('petugas_id', $pengguna->id);
+            $jabatan = $pengguna->jabatan;
+            $request->session()->put('jabatan', $jabatan);
 
             if($jabatan=='rpl'){
                 return redirect('rpl');
@@ -81,15 +100,17 @@ class KendaliUtama extends Controller
                 return redirect('bk');
             }
             if($jabatan=='adm'){
-                return redirect('adm');
+                return redirect('admin');
             }
 
         	if($jabatan=='adminWaka'){
                 return redirect('adminWaka');
             }
 
+            if($jabatan=='kepsek'){
+                return redirect('admin');
+            }
 
-            //echo $user; echo $jabatan;
         } else{
             return view('gagalLogin');
         }
@@ -101,31 +122,33 @@ class KendaliUtama extends Controller
     }
 
     public function simpanOperator(Request $request){
-        $nama = $request->nama;
-        $jabatan = $request->jabatan;
-        $kode = md5($request->kode);
-        $sandi = md5($request->sandi);
-        $email = $request->email;
-        $foto = $request->foto;
-        $status = 'menunggu';
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:petugas,email',
+            'jabatan' => 'required|in:adm,adminWaka,kepsek,kurikulum,kesiswaan,sarana,humas,rpl,dkv,akl,bdp,mp,kkbt,pkl',
+            'kode' => 'required|string|max:255',
+            'sandi' => 'required|string|min:8',
+            'foto' => 'required|image|max:5120',
+        ]);
+        $kode = md5($validated['kode']);
+        if (Petugas::where('kode', $kode)->exists()) {
+            return back()->withErrors(['kode' => 'Kode pengguna sudah digunakan.'])->withInput();
+        }
 
-        $namaFile = $foto->getClientOriginalName();
-        $tujuan = 'images';
-
-        $foto->move($tujuan,$namaFile);
+        $foto = $request->file('foto');
+        $namaFile = $foto->hashName();
+        $foto->move('images', $namaFile);
 
         Petugas::create([
-            'nama' =>$nama,
-            'email' =>$email,
-            'jabatan'=>$jabatan,
+            'nama' =>$validated['nama'],
+            'email' =>$validated['email'],
+            'jabatan'=>$validated['jabatan'],
             'kode'=>$kode,
-            'sandi'=>$sandi,
+            'sandi'=>Hash::make($validated['sandi']),
             'foto'=>$namaFile,
-            'status'=>$status
+            'status'=>'menunggu'
         ]);
         return view('hasilReg');
-    	//return redirect('login');
-        //echo $nama; echo $email; echo $jabatan; echo $kode; echo $sandi; echo $namaFile; echo $status;
     }
 
     //dokumen jurusan
@@ -187,24 +210,26 @@ class KendaliUtama extends Controller
     //operator
 
     public function operator(Request $request){
-        	$data = Petugas::all();
-   		    return view('operator',['data'=>$data]);
+        $this->ensureAdminAccess($request);
+        $data = Petugas::orderByDesc('created_at')->get();
+        return view('operator',['data'=>$data]);
     }
 
-    public function setujuiUser($kode){
-        $x = 'disetujui';
-        Petugas::where('kode',$kode)->update(['status'=>$x]);
+    public function setujuiUser(Request $request, $id){
+        $this->ensureAdminAccess($request);
+        Petugas::whereKey($id)->update(['status'=>'disetujui']);
         return redirect('operator');
     }
 
-    public function blokirUser($kode){
-        $x = 'menunggu';
-        Petugas::where('kode',$kode)->update(['status'=>$x]);
+    public function blokirUser(Request $request, $id){
+        $this->ensureAdminAccess($request);
+        Petugas::whereKey($id)->update(['status'=>'menunggu']);
         return redirect('operator');
     }
 
-    public function hapusUser($kode){
-        Petugas::where('kode',$kode)->delete();
+    public function hapusUser(Request $request, $id){
+        $this->ensureAdminAccess($request);
+        Petugas::whereKey($id)->delete();
         return redirect('operator');
     }
 
@@ -216,7 +241,54 @@ class KendaliUtama extends Controller
         return view('jurnal');
     }
 
-	public function adminWaka(){
+	public function adminWaka(Request $request){
+        abort_unless(
+            $request->session()->has('opr')
+                && $request->session()->get('jabatan') === 'adminWaka',
+            403
+        );
         return view('adminWaka');
+    }
+
+    private function passwordMatches(string $plainText, string $storedPassword): bool
+    {
+        if (str_starts_with($storedPassword, '$2') || str_starts_with($storedPassword, '$argon2')) {
+            return Hash::check($plainText, $storedPassword);
+        }
+
+        return hash_equals($storedPassword, md5($plainText));
+    }
+
+    private function ensureAdminAccess(Request $request): void
+    {
+        abort_unless(
+            $request->session()->has('opr') && $request->session()->get('jabatan') === 'adm',
+            403
+        );
+    }
+
+    private function activeProfilePhoto(Request $request): string
+    {
+        $petugas = $request->session()->get('petugas_id')
+            ? Petugas::find($request->session()->get('petugas_id'))
+            : null;
+
+        if (! $petugas) {
+            $matches = Petugas::where('nama', $request->session()->get('opr'))
+                ->where('jabatan', $request->session()->get('jabatan'))
+                ->limit(2)
+                ->get(['id', 'foto']);
+
+            if ($matches->count() !== 1) {
+                return 'admin.jpg';
+            }
+
+            $petugas = $matches->first();
+            $request->session()->put('petugas_id', $petugas->id);
+        }
+
+        $photo = basename((string) $petugas->foto);
+
+        return $photo !== '' ? $photo : 'admin.jpg';
     }
 }

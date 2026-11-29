@@ -7,6 +7,8 @@ use App\Http\Controllers\KendaliKurikulum;
 use App\Http\Controllers\KendaliHumas;
 use App\Http\Controllers\KendaliSarana;
 use App\Http\Controllers\KendaliAkl;
+use App\Http\Controllers\KendaliBlud;
+use App\Http\Controllers\KsopController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('',[KendaliUtama::class,'info']);
@@ -17,9 +19,11 @@ Route::get('logout',[KendaliUtama::class,'logout']);
 Route::get('regOperator',[KendaliUtama::class,'regOperator']);
 Route::post('simpanOperator',[KendaliUtama::class,'simpanOperator']);
 Route::get('operator',[KendaliUtama::class,'operator']);
-Route::get('setujui/{kode}',[KendaliUtama::class,'setujuiUser']);
-Route::get('blokir/{kode}',[KendaliUtama::class,'blokirUser']);
-Route::get('hapus/{kode}',[KendaliUtama::class,'hapusUser']);
+Route::post('setujui/{id}',[KendaliUtama::class,'setujuiUser']);
+Route::post('blokir/{id}',[KendaliUtama::class,'blokirUser']);
+Route::post('hapus/{id}',[KendaliUtama::class,'hapusUser']);
+Route::get('ksop',[KsopController::class,'index']);
+Route::post('simpanKsop',[KsopController::class,'store']);
 
 Route::get('grafikGuru',[KendaliAdm::class,'grafikGuru']);
 Route::get('grafikTendik',[KendaliAdm::class,'grafikTendik']);
@@ -42,6 +46,9 @@ Route::get('dokDkv',[KendaliUtama::class,'proDkv']);
 
 //kkbt
 Route::get('dokKkbt',[KendaliUtama::class,'proKkbt']);
+
+//pkl
+Route::get('dokPkl',[KendaliUtama::class,'proPkl']);
 
 //waka  ->data
 Route::get('doKurikulum',[KendaliUtama::class,'dokKurikulum']);
@@ -80,3 +87,8 @@ Route::get('hapusDokumenHumas/{id}',[KendaliHumas::class,'hapusDokumenHumas']);
 
 //admin-Waka
 Route::get('adminWaka',[KendaliUtama::class,'adminWaka']);
+
+//blud
+Route::get('blud',[KendaliBlud::class,'index']);
+Route::post('simpanBlud',[KendaliBlud::class,'simpan']);
+Route::get('hapusBlud/{id}',[KendaliBlud::class,'hapus']);

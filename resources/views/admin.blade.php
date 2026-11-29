@@ -1,10 +1,72 @@
 @extends('pages-blank')
 @section('isi')
+@php
+    $roleLabels = [
+        'adm' => 'Tata Administrasi',
+        'adminWaka' => 'Admin Waka',
+        'kepsek' => 'Kepala Sekolah',
+        'kurikulum' => 'Kurikulum',
+        'kesiswaan' => 'Kesiswaan',
+        'sarana' => 'Sarana',
+        'humas' => 'Humas',
+        'rpl' => 'RPL',
+        'dkv' => 'DKV',
+        'akl' => 'AKL',
+        'bdp' => 'BDP',
+        'mp' => 'MP',
+        'kkbt' => 'KKBT',
+        'pkl' => 'PKL',
+    ];
+    $activeRoleLabel = $roleLabels[session('jabatan')] ?? 'Pengguna';
+    $principalReportGroups = [
+        'Data Kelembagaan' => [
+            ['label' => 'Data Pendidik (Guru)', 'href' => '/tesGosheet/'],
+            ['label' => 'Teknis PW & PTT', 'href' => '/tesGosheet/kependidikan-dashboard.php'],
+            ['label' => 'Cuti', 'href' => '/tesGosheet/kependidikan.php?sheet=cuti'],
+            ['label' => 'Masa Pensiun', 'href' => '/tesGosheet/kependidikan.php?sheet=masa-pensiun'],
+            ['label' => 'Pensiun / Mutasi', 'href' => '/tesGosheet/kependidikan.php?sheet=pensiun-mutasi'],
+            ['label' => 'KOSP', 'href' => 'ksop'],
+        ],
+        'Laporan Lembaga' => [
+            ['label' => 'Penilaian Kinerja Guru (PKG)', 'href' => 'https://drive.google.com/embeddedfolderview?id=12lid02nN2JVM0425sIQVpU7Dp9AqKgHN#grid'],
+            ['label' => 'Supervisi', 'href' => 'https://drive.google.com/embeddedfolderview?id=1TNBVfBdK8nJ0bF_ANm-dHEAVIskFoPDr#grid'],
+            ['label' => 'Peningkatan Kompetensi GTK', 'href' => asset('dokumen/b. Mengirim guru mengikuti kegiatan Upskilling.pdf')],
+            ['label' => 'Teaching Factory (TEFA)', 'href' => asset('dokumen/4.1.a Tefa.pdf')],
+            ['label' => 'BLUD', 'href' => 'blud?embed=1'],
+            ['label' => 'Dokumentasi Kegiatan', 'href' => 'https://drive.google.com/embeddedfolderview?id=1nRGjju1D-0aR-PJP0Ws7c-rjsHTJjky3#grid'],
+        ],
+        'Laporan Wakil Kepala' => [
+            ['label' => 'Kurikulum', 'href' => 'doKurikulum'],
+            ['label' => 'Kesiswaan', 'href' => 'doKesiswaan'],
+            ['label' => 'Sarana', 'href' => 'doSarana'],
+            ['label' => 'Humas', 'href' => 'doHumas'],
+        ],
+        'Dokumen Program Keahlian' => [
+            ['label' => 'Rekayasa Perangkat Lunak', 'href' => 'dokRpl'],
+            ['label' => 'Desain Komunikasi Visual', 'href' => 'dokDkv'],
+            ['label' => 'Akuntansi Lembaga', 'href' => 'dokAkl'],
+            ['label' => 'Manajemen Perkantoran', 'href' => 'dokMp'],
+            ['label' => 'Bisnis Daring dan Pemasaran', 'href' => 'dokBd'],
+            ['label' => 'Kriya Batik dan Tekstil', 'href' => 'dokKkbt'],
+        ],
+        'Kegiatan Belajar dan Mengajar' => [
+            ['label' => 'Absensi Siswa Hari Ini', 'href' => 'https://absensiswa.skanamber.net/rekapAbsen/'],
+            ['label' => 'Histori Absensi Siswa', 'href' => 'https://absensiswa.skanamber.net/rekapAbsen/histori'],
+            ['label' => 'Jurnal Guru', 'href' => 'https://jurnalguru.skanamber.net/'],
+            ['label' => 'Rekap dan Cetak Jurnal Guru', 'href' => 'https://jurnalguru.skanamber.net/login.php'],
+            ['label' => 'Rekap Jurnal Kelas', 'href' => 'https://jurnalguru.skanamber.net/rekapKelas'],
+        ],
+        'Laporan PPDB dan MPLS' => [
+            ['label' => 'Laporan PPDB', 'href' => asset('dokumen/LAPORAN_PPDB_SMKN_6_JEMBER_TP. 2023-2024.pdf')],
+            ['label' => 'Laporan MPLS', 'href' => asset('dokumen/LAPORAN_MPLS_SMKN_6_JEMBER_TP. 2023-2024.pdf')],
+        ],
+    ];
+@endphp
 <!-- ======= Header ======= -->
 <header id="header" class="header fixed-top d-flex align-items-center">
 
     <div class="d-flex align-items-center justify-content-between">
-        <a href="" align-items-center">
+        <a href="https://skanamber.net/" align-items-center">
             <img src="{{asset('images/energi.png')}}" width="95" height="95" alt="">
         </a>
       <i class="bi bi-list toggle-sidebar-btn"></i>
@@ -32,14 +94,14 @@
         <li class="nav-item dropdown pe-3">
 
           <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
-            <img src="{{asset('images/admin.jpg')}}" alt="Profile" class="rounded-circle">
-            <span class="d-none d-md-block dropdown-toggle ps-2">Info</span>
+            <img src="{{ asset('images/'.$profilePhoto) }}" alt="Foto profil {{ session('opr') }}" class="rounded-circle">
+            <span class="d-none d-md-block dropdown-toggle ps-2">{{ session('opr') }}</span>
           </a><!-- End Profile Iamge Icon -->
 
           <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
             <li class="dropdown-header">
-              <h6>Admin</h6>
-              <span>Web Designer</span>
+              <h6>{{ session('opr') }}</h6>
+              <span>{{ $activeRoleLabel }}</span>
             </li>
             <li>
               <hr class="dropdown-divider">
@@ -93,7 +155,8 @@
   <!-- ======= Sidebar ======= -->
   <aside id="sidebar" class="sidebar">
 
-    <ul class="sidebar-nav" id="sidebar-nav">
+    @if(in_array(session('jabatan'), ['adm', 'kepsek'], true))
+        <ul class="sidebar-nav" id="sidebar-nav">
 
       <li class="nav-item">
         <a class="nav-link collapsed" href="admin">
@@ -107,24 +170,32 @@
           <i class="bi bi-diagram-3-fill"></i><span>Lembaga</span><i class="bi bi-chevron-down ms-auto"></i>
         </a>
         <ul id="kelembagaan-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
+          @if(session('jabatan') === 'adm')
+            <li>
+              <a href="operator" target="isinya">
+                <i class="bi bi-circle"></i><span>Data Pengguna</span>
+              </a>
+            </li>
+          @endif
           <li>
-            <a href="#" target="isinya">
-              <i class="bi bi-circle"></i><span>Data Pengguna</span>
-            </a>
-          </li>
-          <li>
-            <a href="grafikGuru" target="isinya">
+            <a href="/tesGosheet/" target="isinya">
                 <i class="bi bi-circle"></i><span>Data Pendidik(Guru)</span>
             </a>
           </li>
           <li>
-            <a href="grafikTendik" target="isinya">
-                <i class="bi bi-circle"></i><span>Data Kependidikan</span>
+            <a class="collapsed" data-bs-target="#kependidikan-nav" data-bs-toggle="collapse" href="#">
+                <i class="bi bi-circle"></i><span>Data Kependidikan</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
+            <ul id="kependidikan-nav" class="nav-content collapse" data-bs-parent="#kelembagaan-nav">
+              <li><a href="/tesGosheet/kependidikan-dashboard.php" target="isinya"><i class="bi bi-circle"></i><span>Teknis PW &amp; PTT</span></a></li>
+              <li><a href="/tesGosheet/kependidikan.php?sheet=cuti" target="isinya"><i class="bi bi-circle"></i><span>Cuti</span></a></li>
+              <li><a href="/tesGosheet/kependidikan.php?sheet=masa-pensiun" target="isinya"><i class="bi bi-circle"></i><span>Masa Pensiun</span></a></li>
+              <li><a href="/tesGosheet/kependidikan.php?sheet=pensiun-mutasi" target="isinya"><i class="bi bi-circle"></i><span>Pensiun / Mutasi</span></a></li>
+            </ul>
           </li>
 
           <li>
-            <a href="{{asset('dokumen/KOSP_SMKN_6 JEMBER_2023_2024.pdf')}}" target="isinya">
+            <a href="ksop" target="isinya">
                 <i class="bi bi-circle"></i><span>Kurikulum operasional di satuan pendidikan(KOSP)</span>
             </a>
           </li>
@@ -153,11 +224,21 @@
             </a>
           </li>
 
-		 <li>
+		 @if(in_array(session('jabatan'), ['adm', 'kepsek'], true))
+		   <li>
+		     <a href="blud?embed=1" target="isinya">
+		         <i class="bi bi-circle"></i><span>BLUD</span>
+		     </a>
+		   </li>
+		 @endif
+          
+          
+          <li>
             <a href="https://drive.google.com/embeddedfolderview?id=1nRGjju1D-0aR-PJP0Ws7c-rjsHTJjky3#grid" target="isinya">
-                <i class="bi bi-circle"></i><span>BLUD</span>
+                <i class="bi bi-circle"></i><span>Dokumentasi Kegiatan</span>
             </a>
           </li>
+          
 
           <li>
             <a href="">
@@ -239,19 +320,22 @@
         </a>
         <ul id="kbm-nav" class="nav-content collapse" data-bs-parent="#sidebar-nav">
             <li>
-                <a href="https://presensisiswa.smkn6.com/public/rekapHarian" target="isinya">
-                    <i class="bi bi-circle"></i><span>Kehadiran Siswa</span>
-                </a>
-				<a href="https://presensisiswa.smkn6.com/rekapAbsen/rekap.php" target="isinya">
-					<i class="bi bi-circle"></i><span>Rekap Kehadiran Siswa</span>
+				<a href="https://absensiswa.skanamber.net/rekapAbsen/" target="isinya">
+					<i class="bi bi-circle"></i><span>Absensi Siswa Hari ini</span>
+				</a>
+				<a href="https://absensiswa.skanamber.net/rekapAbsen/histori" target="isinya">
+					<i class="bi bi-circle"></i><span>Histori Absen Siswa</span>
 				</a>
             </li>
             <li>
-                <a href="https://jurnalguru.smkn6.com/" target="isinya">
+                <a href="https://jurnalguru.skanamber.net/" target="isinya">
                     <i class="bi bi-circle"></i><span>Jurnal Guru</span>
                 </a>
-				<a href="https://jurnalguru.smkn6jember.net/login.php" target="isinya">
+				<a href="https://jurnalguru.skanamber.net/login.php" target="isinya">
                     <i class="bi bi-circle"></i><span>Rekap & Cetak Jurnal Guru</span>
+                </a>
+                <a href="https://jurnalguru.skanamber.net/rekapKelas" target="isinya">
+                    <i class="bi bi-circle"></i><span>Rekap Jurnal Kelas</span>
                 </a>
             </li>
         </ul>
@@ -407,7 +491,51 @@
 
     <section class="section">
       <div class="row">
-        <iframe src="https://referensi.data.kemdikbud.go.id/tabs.php?npsn=20523849" frameborder="0" width="100%" height="800" name="isinya"></iframe>
+        @if(session('jabatan') === 'kepsek')
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Laporan yang dapat diakses</h5>
+                <p class="text-muted">Pilih laporan untuk membukanya di area tampilan di bawah.</p>
+                <div class="row g-3">
+                  @foreach($principalReportGroups as $groupTitle => $reports)
+                    <div class="col-12 col-lg-6 col-xxl-4">
+                      <div class="card h-100 border">
+                        <div class="card-body">
+                          <h6 class="fw-bold mb-3">{{ $groupTitle }}</h6>
+                          <div class="d-grid gap-2">
+                            @foreach($reports as $report)
+                              <a class="btn btn-outline-primary text-start" href="{{ $report['href'] }}" target="isinya">
+                                <i class="bi bi-box-arrow-up-right me-2"></i>{{ $report['label'] }}
+                              </a>
+                            @endforeach
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            </div>
+          </div>
+        @else
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">Selamat datang, {{ session('opr') }}</h5>
+                <p>Pilih menu di sisi kiri atau gunakan pintasan berikut untuk membuka laporan.</p>
+                <a class="btn btn-outline-primary me-2 mb-2" href="/tesGosheet/" target="isinya">Data Pendidik (Guru)</a>
+                <a class="btn btn-outline-primary me-2 mb-2" href="/tesGosheet/kependidikan-dashboard.php" target="isinya">Data Kependidikan</a>
+                <a class="btn btn-outline-primary me-2 mb-2" href="ksop" target="isinya">KOSP</a>
+                <a class="btn btn-outline-primary mb-2" href="blud?embed=1" target="isinya">BLUD</a>
+              </div>
+            </div>
+          </div>
+        @endif
+        <div class="col-12">
+          <iframe src="https://smkn6jember-news.blogspot.com/" title="Berita SMKN 6 Jember"
+              frameborder="0" width="100%" height="800" name="isinya"></iframe>
+        </div>
       </div>
     </section>
 
@@ -421,4 +549,11 @@
 
   </footer><!-- End Footer -->
 
+@else
+  <main class="container py-5">
+    <div class="alert alert-warning" role="alert">
+      Sesi akun tidak memiliki akses ke dashboard ini. Silakan masuk kembali dengan akun yang sesuai.
+    </div>
+  </main>
+@endif
 @endsection

@@ -8,7 +8,8 @@
     </a><!-- End Profile Iamge Icon -->
 
     <p align="right"><a href="logout" class="btn btn-danger">Logout</a></p>
-    <h5 class="card-title">Selamat datang <b>{{session()->get('opr')}}</b> Operator Dokumen Kesiswaan</h5>
+    <h5 class="card-title">Selamat datang <b>{{ session()->get('opr') }}</b> Admin Waka</h5>
+    <p class="text-muted">Pilih laporan untuk melihat data.</p>
     <div class="nav">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="kurikulum" target="isi">Kurikulum</a></li>
