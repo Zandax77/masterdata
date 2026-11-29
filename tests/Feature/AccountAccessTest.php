@@ -72,6 +72,13 @@ class AccountAccessTest extends TestCase
             ->assertRedirect('/login');
     }
 
+    public function test_admin_role_can_open_admin_waka_dashboard(): void
+    {
+        $this->withSession(['opr' => 'Admin Utama', 'jabatan' => 'adm'])
+            ->get('/adminWaka')
+            ->assertOk();
+    }
+
     public function test_non_admin_cannot_open_user_management(): void
     {
         $user = $this->createUser('pending@example.test', 'kepsek');

@@ -57,15 +57,32 @@ DB_USERNAME=<username-database>
 DB_PASSWORD=<password-database>
 
 FILESYSTEM_DISK=public
+
+# Isi hanya untuk bootstrap database pertama, kemudian hapus.
+BOOTSTRAP_ADMIN_NAME=
+BOOTSTRAP_ADMIN_EMAIL=
+BOOTSTRAP_ADMIN_CODE=
+BOOTSTRAP_ADMIN_PASSWORD=
 ```
 
-Jangan gunakan nilai contoh di atas sebagai kredensial. Simpan `.env` hanya di luar document root dan jangan masukkan ke Git.
+Ganti semua placeholder dengan nilai unik milik Anda. Gunakan kode login dan password berbeda; password dibatasi maksimal 72 karakter. Simpan `.env` hanya di luar document root dan jangan masukkan ke Git.
 
 Lanjutkan instalasi:
 
 ```sh
 php artisan key:generate
-php artisan migrate --force
+php artisan migrate --seed --force
+```
+
+Opsi `--seed` menjalankan `InitialAdminSeeder`, yang membuat satu akun `adm` berstatus disetujui bila database masih kosong. Setelah berhasil, hapus variabel `BOOTSTRAP_ADMIN_*` dari `.env` atau pengaturan environment hPanel, lalu jalankan:
+
+```sh
+php artisan config:clear
+```
+
+Lanjutkan menyalin web root dan mengaktifkan cache:
+
+```sh
 if [ ! -L public/storage ]; then php artisan storage:link; fi
 cp -a public/. public_html/
 php artisan config:cache
@@ -79,17 +96,8 @@ Jalankan `storage:link` di server sebelum menyalin isi `public/`, agar symlink p
 
 - Pastikan pengguna PHP hPanel dapat menulis ke `storage/`, `bootstrap/cache/`, dan `images/` (foto profil disimpan di `images/`). Hindari izin `777`; gunakan pemilik/grup akun hosting.
 - Jika membawa data lama, cadangkan database, `images/`, dan `storage/app/public/` terlebih dahulu. Impor/cadangkan database melalui phpMyAdmin; jangan menjalankan `migrate:fresh`.
-- Untuk database baru, jalankan migrasi, lalu daftarkan akun Admin tepercaya lewat halaman pendaftaran dengan peran Tata Administrasi. Setelah itu, setujui hanya akun tersebut di phpMyAdmin dengan kondisi yang spesifik:
-
-  ```sql
-  UPDATE petugas
-  SET status = 'disetujui'
-  WHERE email = 'email-admin-anda@example.com'
-    AND jabatan = 'adm'
-    AND status = 'menunggu';
-  ```
-
-  Masuk menggunakan kode pengguna yang didaftarkan. Setelah Admin aktif, akun Kepsek dapat dibuat dan disetujui dari menu Data Pengguna. Jangan menyetujui akun yang tidak dikenal.
+- Seeder memberi akun bootstrap peran `adm` yang dapat mengelola akun, dokumen, BLUD, KSOP, serta membuka area Admin Waka. Jika database sudah berisi akun tetapi belum memiliki Admin yang disetujui, seeder berhenti dengan galat dan tidak menaikkan hak akun yang ada.
+- Setelah Admin utama aktif, akun Kepsek dapat dibuat dan disetujui dari menu Data Pengguna.
 
 ## Pemeriksaan setelah deploy
 

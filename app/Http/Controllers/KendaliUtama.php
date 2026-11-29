@@ -244,7 +244,7 @@ class KendaliUtama extends Controller
 	public function adminWaka(Request $request){
         abort_unless(
             $request->session()->has('opr')
-                && $request->session()->get('jabatan') === 'adminWaka',
+                && in_array($request->session()->get('jabatan'), ['adminWaka', 'adm'], true),
             403
         );
         return view('adminWaka');
