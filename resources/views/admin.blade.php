@@ -18,49 +18,6 @@
         'pkl' => 'PKL',
     ];
     $activeRoleLabel = $roleLabels[session('jabatan')] ?? 'Pengguna';
-    $principalReportGroups = [
-        'Data Kelembagaan' => [
-            ['label' => 'Data Pendidik (Guru)', 'href' => '/tesGosheet/'],
-            ['label' => 'Teknis PW & PTT', 'href' => '/tesGosheet/kependidikan-dashboard.php'],
-            ['label' => 'Cuti', 'href' => '/tesGosheet/kependidikan.php?sheet=cuti'],
-            ['label' => 'Masa Pensiun', 'href' => '/tesGosheet/kependidikan.php?sheet=masa-pensiun'],
-            ['label' => 'Pensiun / Mutasi', 'href' => '/tesGosheet/kependidikan.php?sheet=pensiun-mutasi'],
-            ['label' => 'KOSP', 'href' => 'ksop'],
-        ],
-        'Laporan Lembaga' => [
-            ['label' => 'Penilaian Kinerja Guru (PKG)', 'href' => 'https://drive.google.com/embeddedfolderview?id=12lid02nN2JVM0425sIQVpU7Dp9AqKgHN#grid'],
-            ['label' => 'Supervisi', 'href' => 'https://drive.google.com/embeddedfolderview?id=1TNBVfBdK8nJ0bF_ANm-dHEAVIskFoPDr#grid'],
-            ['label' => 'Peningkatan Kompetensi GTK', 'href' => asset('dokumen/b. Mengirim guru mengikuti kegiatan Upskilling.pdf')],
-            ['label' => 'Teaching Factory (TEFA)', 'href' => asset('dokumen/4.1.a Tefa.pdf')],
-            ['label' => 'BLUD', 'href' => 'blud?embed=1'],
-            ['label' => 'Dokumentasi Kegiatan', 'href' => 'https://drive.google.com/embeddedfolderview?id=1nRGjju1D-0aR-PJP0Ws7c-rjsHTJjky3#grid'],
-        ],
-        'Laporan Wakil Kepala' => [
-            ['label' => 'Kurikulum', 'href' => 'doKurikulum'],
-            ['label' => 'Kesiswaan', 'href' => 'doKesiswaan'],
-            ['label' => 'Sarana', 'href' => 'doSarana'],
-            ['label' => 'Humas', 'href' => 'doHumas'],
-        ],
-        'Dokumen Program Keahlian' => [
-            ['label' => 'Rekayasa Perangkat Lunak', 'href' => 'dokRpl'],
-            ['label' => 'Desain Komunikasi Visual', 'href' => 'dokDkv'],
-            ['label' => 'Akuntansi Lembaga', 'href' => 'dokAkl'],
-            ['label' => 'Manajemen Perkantoran', 'href' => 'dokMp'],
-            ['label' => 'Bisnis Daring dan Pemasaran', 'href' => 'dokBd'],
-            ['label' => 'Kriya Batik dan Tekstil', 'href' => 'dokKkbt'],
-        ],
-        'Kegiatan Belajar dan Mengajar' => [
-            ['label' => 'Absensi Siswa Hari Ini', 'href' => 'https://absensiswa.skanamber.net/rekapAbsen/'],
-            ['label' => 'Histori Absensi Siswa', 'href' => 'https://absensiswa.skanamber.net/rekapAbsen/histori'],
-            ['label' => 'Jurnal Guru', 'href' => 'https://jurnalguru.skanamber.net/'],
-            ['label' => 'Rekap dan Cetak Jurnal Guru', 'href' => 'https://jurnalguru.skanamber.net/login.php'],
-            ['label' => 'Rekap Jurnal Kelas', 'href' => 'https://jurnalguru.skanamber.net/rekapKelas'],
-        ],
-        'Laporan PPDB dan MPLS' => [
-            ['label' => 'Laporan PPDB', 'href' => asset('dokumen/LAPORAN_PPDB_SMKN_6_JEMBER_TP. 2023-2024.pdf')],
-            ['label' => 'Laporan MPLS', 'href' => asset('dokumen/LAPORAN_MPLS_SMKN_6_JEMBER_TP. 2023-2024.pdf')],
-        ],
-    ];
 @endphp
 <!-- ======= Header ======= -->
 <header id="header" class="header fixed-top d-flex align-items-center">
@@ -492,28 +449,225 @@
     <section class="section">
       <div class="row">
         @if(session('jabatan') === 'kepsek')
+          <style>
+            .kepsek-dashboard .kepsek-summary-card {
+              --summary-accent: #2563eb;
+              --summary-tint: #eff6ff;
+              min-height: 136px;
+              display: flex;
+              align-items: center;
+              gap: 1rem;
+              padding: 1.15rem;
+              border: 1px solid var(--summary-tint) !important;
+              border-left: 4px solid var(--summary-accent) !important;
+              border-radius: 1rem;
+              background: linear-gradient(135deg, #fff 15%, var(--summary-tint) 100%);
+              box-shadow: 0 0.6rem 1.5rem rgba(31, 45, 61, 0.07);
+            }
+
+            .kepsek-dashboard .kepsek-summary-card--teal,
+            .kepsek-dashboard .kepsek-quick-link--teal {
+              --summary-accent: #0f766e;
+              --summary-tint: #f0fdfa;
+            }
+
+            .kepsek-dashboard .kepsek-summary-card--amber,
+            .kepsek-dashboard .kepsek-quick-link--amber {
+              --summary-accent: #b45309;
+              --summary-tint: #fffbeb;
+            }
+
+            .kepsek-dashboard .kepsek-summary-card--violet,
+            .kepsek-dashboard .kepsek-quick-link--violet {
+              --summary-accent: #7c3aed;
+              --summary-tint: #f5f3ff;
+            }
+
+            .kepsek-dashboard .kepsek-summary-icon {
+              display: grid;
+              width: 3.75rem;
+              height: 3.75rem;
+              flex: 0 0 3.75rem;
+              place-items: center;
+              border-radius: 1.15rem;
+              color: var(--summary-accent);
+              background: var(--summary-tint);
+              font-size: 1.85rem;
+            }
+
+            .kepsek-dashboard .kepsek-summary-label {
+              margin: 0 0 0.2rem;
+              color: #647084;
+              font-size: 0.76rem;
+              font-weight: 700;
+              letter-spacing: 0.045em;
+              text-transform: uppercase;
+            }
+
+            .kepsek-dashboard .kepsek-summary-value {
+              margin: 0;
+              color: #1f2937;
+              font-size: 1.65rem;
+              font-weight: 750;
+              line-height: 1.2;
+            }
+
+            .kepsek-dashboard .kepsek-summary-note {
+              display: block;
+              margin-top: 0.35rem;
+              color: #6b7280;
+              font-size: 0.78rem;
+              line-height: 1.4;
+            }
+
+            .kepsek-dashboard .kepsek-quick-link {
+              --summary-accent: #2563eb;
+              --summary-tint: #eff6ff;
+              position: relative;
+              display: flex;
+              min-height: 8.25rem;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 0.55rem;
+              padding: 1rem 0.7rem;
+              border: 1px solid #e6eaf0;
+              border-radius: 1rem;
+              color: #344054;
+              background: linear-gradient(145deg, #fff 10%, var(--summary-tint) 100%);
+              text-align: center;
+              text-decoration: none;
+              transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            }
+
+            .kepsek-dashboard .kepsek-quick-link:hover,
+            .kepsek-dashboard .kepsek-quick-link:focus-visible {
+              transform: translateY(-3px);
+              border-color: var(--summary-accent);
+              color: #1f2937;
+              box-shadow: 0 0.65rem 1.35rem rgba(31, 45, 61, 0.12);
+            }
+
+            .kepsek-dashboard .kepsek-quick-icon {
+              display: grid;
+              width: 3.4rem;
+              height: 3.4rem;
+              place-items: center;
+              border-radius: 1.1rem;
+              color: var(--summary-accent);
+              background: var(--summary-tint);
+              font-size: 1.85rem;
+            }
+
+            .kepsek-dashboard .kepsek-quick-label {
+              font-size: 0.8rem;
+              font-weight: 700;
+              line-height: 1.25;
+            }
+
+            .kepsek-dashboard .kepsek-quick-arrow {
+              position: absolute;
+              top: 0.55rem;
+              right: 0.65rem;
+              color: var(--summary-accent);
+              font-size: 0.85rem;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+              .kepsek-dashboard .kepsek-quick-link {
+                transition: none;
+              }
+            }
+          </style>
           <div class="col-12">
-            <div class="card">
+            <div class="card kepsek-dashboard">
               <div class="card-body">
-                <h5 class="card-title">Laporan yang dapat diakses</h5>
-                <p class="text-muted">Pilih laporan untuk membukanya di area tampilan di bawah.</p>
+                <h5 class="card-title">Ringkasan untuk Kepala Sekolah</h5>
+                <p class="text-muted mb-4"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Ikhtisar dokumen tersimpan. Data Guru dan Kependidikan tersedia melalui akses cepat.</p>
                 <div class="row g-3">
-                  @foreach($principalReportGroups as $groupTitle => $reports)
-                    <div class="col-12 col-lg-6 col-xxl-4">
-                      <div class="card h-100 border">
-                        <div class="card-body">
-                          <h6 class="fw-bold mb-3">{{ $groupTitle }}</h6>
-                          <div class="d-grid gap-2">
-                            @foreach($reports as $report)
-                              <a class="btn btn-outline-primary text-start" href="{{ $report['href'] }}" target="isinya">
-                                <i class="bi bi-box-arrow-up-right me-2"></i>{{ $report['label'] }}
-                              </a>
-                            @endforeach
-                          </div>
-                        </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kepsek-summary-card h-100">
+                      <span class="kepsek-summary-icon" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
+                      <div>
+                        <h6 class="kepsek-summary-label">Laporan BLUD</h6>
+                        <p class="kepsek-summary-value">{{ number_format($kepsekSummary['bludCount']) }}</p>
+                        <small class="kepsek-summary-note">
+                          @if($kepsekSummary['latestBlud'])
+                            Periode terbaru: {{ $kepsekSummary['latestBlud']->periode }}
+                          @else
+                            Belum ada laporan tersimpan
+                          @endif
+                        </small>
                       </div>
                     </div>
-                  @endforeach
+                  </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kepsek-summary-card kepsek-summary-card--teal h-100">
+                      <span class="kepsek-summary-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                      <div>
+                        <h6 class="kepsek-summary-label">Dokumen KOSP / KSOP</h6>
+                        <p class="kepsek-summary-value fs-5">
+                          {{ $kepsekSummary['ksop'] ? 'Tersedia' : 'Belum tersedia' }}
+                        </p>
+                        @if($kepsekSummary['ksop'])
+                          <small class="kepsek-summary-note">Diperbarui {{ $kepsekSummary['ksop']->updated_at->format('d M Y') }}</small>
+                        @endif
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kepsek-summary-card kepsek-summary-card--amber h-100">
+                      <span class="kepsek-summary-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                      <div>
+                        <h6 class="kepsek-summary-label">Dokumen Wakil Kepala</h6>
+                        <p class="kepsek-summary-value">{{ number_format($kepsekSummary['wakaCount']) }}</p>
+                        <small class="kepsek-summary-note">Dokumen tersimpan</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kepsek-summary-card kepsek-summary-card--violet h-100">
+                      <span class="kepsek-summary-icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+                      <div>
+                        <h6 class="kepsek-summary-label">Dokumen Program Keahlian</h6>
+                        <p class="kepsek-summary-value">{{ number_format($kepsekSummary['programCount']) }}</p>
+                        <small class="kepsek-summary-note">Dokumen tersimpan</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 pt-2">
+                  <h6 class="fw-bold mb-3 d-flex align-items-center gap-2"><i class="bi bi-lightning-charge-fill text-warning fs-5" aria-hidden="true"></i>Akses cepat</h6>
+                  <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                      <a class="kepsek-quick-link" href="/tesGosheet/" target="isinya">
+                        <i class="bi bi-arrow-up-right kepsek-quick-arrow" aria-hidden="true"></i>
+                        <span class="kepsek-quick-icon" aria-hidden="true"><i class="bi bi-person-vcard-fill"></i></span>
+                        <span class="kepsek-quick-label">Data Pendidik (Guru)</span>
+                      </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <a class="kepsek-quick-link kepsek-quick-link--teal" href="/tesGosheet/kependidikan-dashboard.php" target="isinya">
+                        <i class="bi bi-arrow-up-right kepsek-quick-arrow" aria-hidden="true"></i>
+                        <span class="kepsek-quick-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                        <span class="kepsek-quick-label">Data Kependidikan</span>
+                      </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <a class="kepsek-quick-link kepsek-quick-link--amber" href="blud?embed=1" target="isinya">
+                        <i class="bi bi-arrow-up-right kepsek-quick-arrow" aria-hidden="true"></i>
+                        <span class="kepsek-quick-icon" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
+                        <span class="kepsek-quick-label">BLUD</span>
+                      </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <a class="kepsek-quick-link kepsek-quick-link--violet" href="ksop" target="isinya">
+                        <i class="bi bi-arrow-up-right kepsek-quick-arrow" aria-hidden="true"></i>
+                        <span class="kepsek-quick-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                        <span class="kepsek-quick-label">KOSP / KSOP</span>
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

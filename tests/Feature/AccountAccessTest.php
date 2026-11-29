@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Blud;
+use App\Models\Ksop;
 use App\Models\Petugas;
+use App\Models\Progli;
+use App\Models\Waka;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +37,44 @@ class AccountAccessTest extends TestCase
             $table->string('sandi');
             $table->string('foto');
             $table->string('status');
+        });
+
+        Schema::connection('sqlite')->create('bluds', function (Blueprint $table): void {
+            $table->id();
+            $table->timestamps();
+            $table->string('periode', 9);
+            $table->string('judul')->nullable();
+            $table->string('link');
+            $table->string('tipe')->default('drive');
+        });
+
+        Schema::connection('sqlite')->create('ksops', function (Blueprint $table): void {
+            $table->id();
+            $table->timestamps();
+            $table->string('judul');
+            $table->string('link')->nullable();
+            $table->string('dokumen')->nullable();
+            $table->string('keterangan');
+            $table->text('url')->nullable();
+        });
+
+        Schema::connection('sqlite')->create('wakas', function (Blueprint $table): void {
+            $table->id();
+            $table->timestamps();
+            $table->string('bagian');
+            $table->string('judul');
+            $table->string('link')->nullable();
+            $table->string('dokumen')->nullable();
+            $table->string('keterangan');
+        });
+
+        Schema::connection('sqlite')->create('proglis', function (Blueprint $table): void {
+            $table->id();
+            $table->timestamps();
+            $table->string('jurusan');
+            $table->string('judul');
+            $table->string('link')->nullable();
+            $table->string('dokumen')->nullable();
         });
     }
 
@@ -124,9 +166,35 @@ class AccountAccessTest extends TestCase
         $this->assertSame('disetujui', $user->fresh()->status);
     }
 
-    public function test_kepsek_login_opens_dashboard_with_all_reports(): void
+    public function test_kepsek_login_opens_dashboard_with_summary_and_quick_links(): void
     {
         $user = $this->createUser('kepsek@example.test', 'kepsek', 'Password123!');
+        Blud::create([
+            'periode' => '2026-2027',
+            'tipe' => 'pdf',
+            'judul' => 'Laporan Keuangan',
+            'link' => 'blud/laporan.pdf',
+        ]);
+        Ksop::create([
+            'judul' => 'KOSP',
+            'link' => 'https://example.test/kosp.pdf',
+            'dokumen' => null,
+            'keterangan' => 'pdf',
+            'url' => 'https://example.test/kosp.pdf',
+        ]);
+        Waka::create([
+            'bagian' => 'Kurikulum',
+            'judul' => 'Program Kerja',
+            'link' => null,
+            'dokumen' => 'program.pdf',
+            'keterangan' => 'PDF',
+        ]);
+        Progli::create([
+            'jurusan' => 'RPL',
+            'judul' => 'Dokumen Program',
+            'link' => null,
+            'dokumen' => 'program-rpl.pdf',
+        ]);
 
         $this->post('/prosesLogin', [
             'kode' => 'kepsek@example.test',
@@ -138,10 +206,16 @@ class AccountAccessTest extends TestCase
         $this->get('/admin')
             ->assertOk()
             ->assertSee('Data Pendidik(Guru)')
-            ->assertSee('Laporan yang dapat diakses')
-            ->assertSee('Teknis PW &amp; PTT', false)
-            ->assertSee('href="/tesGosheet/kependidikan.php?sheet=cuti" target="isinya"', false)
+            ->assertSee('Ringkasan untuk Kepala Sekolah')
+            ->assertSee('Periode terbaru: 2026-2027')
+            ->assertSee('Dokumen KOSP / KSOP')
+            ->assertSee('Diperbarui')
+            ->assertSee('Dokumen Wakil Kepala')
+            ->assertSee('Dokumen Program Keahlian')
+            ->assertSee('Akses cepat')
+            ->assertDontSee('Laporan yang dapat diakses')
             ->assertSee('href="blud?embed=1" target="isinya"', false)
+            ->assertSee('href="ksop" target="isinya"', false)
             ->assertSee('<h6>Test User</h6>', false)
             ->assertSee('<span>Kepala Sekolah</span>', false)
             ->assertSee('Kurikulum')
@@ -150,6 +224,22 @@ class AccountAccessTest extends TestCase
             ->assertSee('Humas')
             ->assertSee('href="blud?embed=1" target="isinya"', false)
             ->assertDontSee('Data Pengguna');
+    }
+
+    public function test_kepsek_dashboard_shows_empty_states_when_no_reports_exist(): void
+    {
+        $user = $this->createUser('kepsek-empty@example.test', 'kepsek');
+
+        $this->withSession([
+            'opr' => $user->nama,
+            'jabatan' => 'kepsek',
+            'petugas_id' => $user->id,
+        ])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Belum ada laporan tersimpan')
+            ->assertSee('Belum tersedia')
+            ->assertSee('class="kepsek-summary-value">0</p>', false);
     }
 
     public function test_legacy_password_is_rehashed_after_successful_login(): void

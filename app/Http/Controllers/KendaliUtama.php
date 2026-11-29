@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blud;
+use App\Models\Ksop;
 use App\Models\Petugas;
 use App\Models\Progli;
 use App\Models\Waka;
@@ -20,8 +22,22 @@ class KendaliUtama extends Controller
         }
 
         $profilePhoto = $this->activeProfilePhoto($request);
+        $kepsekSummary = null;
 
-        return view('admin', ['profilePhoto' => $profilePhoto]);
+        if ($request->session()->get('jabatan') === 'kepsek') {
+            $kepsekSummary = [
+                'bludCount' => Blud::count(),
+                'latestBlud' => Blud::orderByDesc('periode')->orderByDesc('id')->first(['periode']),
+                'ksop' => Ksop::latest('id')->first(['updated_at']),
+                'wakaCount' => Waka::count(),
+                'programCount' => Progli::count(),
+            ];
+        }
+
+        return view('admin', [
+            'profilePhoto' => $profilePhoto,
+            'kepsekSummary' => $kepsekSummary,
+        ]);
     }
 
     public function info(Request $request){
