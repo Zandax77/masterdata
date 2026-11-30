@@ -107,3 +107,15 @@ Jalankan `storage:link` di server sebelum menyalin isi `public/`, agar symlink p
 4. Uji login Admin/Kepsek, tampilan laporan KSOP, akses baca BLUD, serta unggah dan tampilkan PDF maksimal 10 MB.
 5. Jika muncul HTTP 500, periksa `storage/logs/laravel.log` dan log error PHP dari hPanel. Jangan mengaktifkan `APP_DEBUG` pada situs publik.
 6. Setelah mengubah `.env`, jalankan `php artisan config:clear` lalu `php artisan config:cache`.
+
+Untuk rilis yang menambah atau mengubah rute, perbarui cache rute setelah source code diunggah:
+
+```sh
+php artisan route:clear
+php artisan route:list --path=mpls
+php artisan route:cache
+php artisan view:clear
+php artisan view:cache
+```
+
+Pastikan `route:list` menampilkan `GET|HEAD mpls`. Jika rute terdaftar tetapi URL tetap 404, periksa bahwa `public_html/.htaccess` dan `public_html/index.php` berasal dari folder `public/` pada rilis yang sama.
