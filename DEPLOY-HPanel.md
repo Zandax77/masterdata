@@ -103,6 +103,7 @@ Jalankan `storage:link` di server sebelum menyalin isi `public/`, agar symlink p
 
 1. Pastikan homepage dan login dapat dibuka melalui HTTPS.
 2. Pastikan aset seperti gambar, `tesGosheet/`, dan `NiceAdmin/` tidak menghasilkan 404. PDF BLUD dibuka melalui rute aplikasi yang membaca file dari `storage/app/public/blud/`; pastikan file tetap ada dan direktori `storage/` dapat dibaca/ditulis oleh PHP.
-3. Uji login Admin/Kepsek, tampilan laporan KSOP, akses baca BLUD, serta unggah dan tampilkan PDF maksimal 10 MB.
-4. Jika muncul HTTP 500, periksa `storage/logs/laravel.log` dan log error PHP dari hPanel. Jangan mengaktifkan `APP_DEBUG` pada situs publik.
-5. Setelah mengubah `.env`, jalankan `php artisan config:clear` lalu `php artisan config:cache`.
+3. Setelah mengunggah rilis yang berisi migrasi baru, jalankan `php artisan migrate --force`. PDF MPLS disimpan di `storage/app/public/mpls/`.
+4. Uji login Admin/Kepsek, tampilan laporan KSOP, akses baca BLUD, serta unggah dan tampilkan PDF maksimal 10 MB.
+5. Jika muncul HTTP 500, periksa `storage/logs/laravel.log` dan log error PHP dari hPanel. Jangan mengaktifkan `APP_DEBUG` pada situs publik.
+6. Setelah mengubah `.env`, jalankan `php artisan config:clear` lalu `php artisan config:cache`.

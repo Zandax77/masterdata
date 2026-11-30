@@ -8,6 +8,7 @@ use App\Http\Controllers\KendaliHumas;
 use App\Http\Controllers\KendaliSarana;
 use App\Http\Controllers\KendaliAkl;
 use App\Http\Controllers\KendaliBlud;
+use App\Http\Controllers\MplsController;
 use App\Http\Controllers\KsopController;
 use Illuminate\Support\Facades\Route;
 
@@ -93,3 +94,8 @@ Route::get('blud',[KendaliBlud::class,'index']);
 Route::get('blud-file/{id}', [KendaliBlud::class, 'file'])->name('blud.file');
 Route::post('simpanBlud',[KendaliBlud::class,'simpan']);
 Route::get('hapusBlud/{id}',[KendaliBlud::class,'hapus']);
+
+//mpls
+Route::get('mpls',[MplsController::class,'index']);
+Route::get('mpls-file/{id}',[MplsController::class,'file'])->name('mpls.file');
+Route::post('simpanMpls',[MplsController::class,'store']);

@@ -216,6 +216,7 @@ class AccountAccessTest extends TestCase
             ->assertDontSee('Laporan yang dapat diakses')
             ->assertSee('href="blud?embed=1" target="isinya"', false)
             ->assertSee('href="ksop" target="isinya"', false)
+            ->assertSee('href="mpls?embed=1" target="isinya"', false)
             ->assertSee('<h6>Test User</h6>', false)
             ->assertSee('<span>Kepala Sekolah</span>', false)
             ->assertSee('Kurikulum')

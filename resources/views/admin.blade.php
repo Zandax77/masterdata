@@ -391,7 +391,7 @@
                 </a>
             </li>
             <li>
-                <a href="{{asset('dokumen/LAPORAN_MPLS_SMKN_6_JEMBER_TP. 2023-2024.pdf')}}" target="isinya">
+                <a href="mpls?embed=1" target="isinya">
                     <i class="bi bi-circle"></i><span>Laporan</span>
                 </a>
             </li>
